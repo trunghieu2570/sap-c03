@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>SAP-C03 lessons</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#17171a">
+  <meta name="apple-mobile-web-app-title" content="SAP-C03">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    // Applies the remembered theme before the first paint.
+    try {
+      var t = localStorage.getItem("lesson-app.theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Google+Sans+Text:ital,wght@0,400;0,500;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the lesson</a>
+
+  <div class="app">
+    <nav class="pane outline" id="outline" aria-label="Lesson outline">
+      <div class="pane-head">
+        <label class="switcher">
+          <span class="lbl">Lesson</span>
+          <select id="lesson-select" aria-label="Choose a lesson"></select>
+        </label>
+      </div>
+      <div class="toc-wrap" id="toc"></div>
+      <section class="o-notes" id="o-notes" aria-labelledby="o-notes-h" hidden>
+        <h2 class="lbl o-notes-h" id="o-notes-h">Notes <span id="o-notes-n"></span></h2>
+        <p class="o-notes-empty" id="o-notes-empty">Select text in the lesson, then choose Add note.</p>
+        <ol class="o-notes-list" id="o-notes-list"></ol>
+      </section>
+    </nav>
+    <div class="split" id="split-outline" role="separator" aria-orientation="vertical" aria-controls="outline" aria-label="Resize the outline" tabindex="0"></div>
+
+    <main id="main" tabindex="-1">
+      <header class="lesson-head" id="lesson-head">
+        <div class="head-top"><p class="head-meta" id="head-meta"></p>
+        <button type="button" class="btn" id="open-library">All lessons</button></div>
+        <h1 id="lesson-title">Loading the lesson</h1>
+      </header>
+      <p class="status-line" id="load-status" role="status"></p>
+      <div id="lesson"></div>
+      <div class="lesson-end" id="lesson-end"></div>
+    </main>
+    <div class="split" id="split-ask" role="separator" aria-orientation="vertical" aria-controls="ask" aria-label="Resize the ask panel" tabindex="0"></div>
+
+    <aside class="pane ask" id="ask" aria-labelledby="ask-title">
+      <div class="pane-head ask-head">
+        <h2 id="ask-title">Ask</h2>
+        <span class="ask-model" id="ask-model"></span>
+        <button type="button" class="btn ghost small" id="ask-new">New conversation</button>
+      </div>
+      <div class="ask-log" id="ask-log" role="log" aria-live="polite" aria-relevant="additions"></div>
+      <p class="ask-status" id="ask-status" role="status"></p>
+      <div class="ask-off" id="ask-off" hidden></div>
+      <form class="ask-form" id="ask-form">
+        <div class="ask-context">
+          <span class="ctx-lbl">About</span>
+          <span class="ctx-where" id="ask-where">this lesson</span>
+          <button type="button" class="pin" id="ask-pin" aria-pressed="false" title="Keep the question on this part while you scroll">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 4 3H6l4-3zM12 13v7"/></svg>
+            <span class="pin-txt">Pin</span>
+          </button>
+        </div>
+        <div class="ask-sel" id="ask-sel" hidden>
+          <blockquote id="ask-sel-text"></blockquote>
+          <button type="button" class="icon-btn" id="ask-sel-clear" aria-label="Remove the selected text from the question">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <div class="ask-input">
+          <label class="visually-hidden" for="ask-q">Your question</label>
+          <textarea id="ask-q" rows="2" maxlength="2000" placeholder="Ask about this part" aria-describedby="ask-hint"></textarea>
+          <div class="ask-foot">
+            <p class="ask-hint" id="ask-hint">Enter sends. Shift+Enter starts a new line.</p>
+            <button type="submit" class="btn primary small" id="ask-send">Send</button>
+          </div>
+        </div>
+      </form>
+    </aside>
+  </div>
+
+  <div class="scrim" id="scrim" hidden></div>
+
+  <div class="sel-menu" id="sel-menu" role="toolbar" aria-label="Selected text" hidden>
+    <button type="button" id="sel-ask" hidden>Ask about this</button>
+    <button type="button" id="sel-note" hidden>Add note</button>
+  </div>
+
+  <div class="note-pop" id="note-pop" role="dialog" aria-label="Note" hidden>
+    <blockquote id="note-quote"></blockquote>
+    <label class="visually-hidden" for="note-text">Your note</label>
+    <textarea id="note-text" rows="3" maxlength="5000" placeholder="Write a note, or leave this empty to only highlight"></textarea>
+    <p class="note-err" id="note-err" role="alert"></p>
+    <div class="note-actions">
+      <button type="button" class="btn ghost small" id="note-delete" hidden>Delete</button>
+      <span class="note-gap"></span>
+      <button type="button" class="btn ghost small" id="note-close">Cancel</button>
+      <button type="button" class="btn primary small" id="note-save" title="Ctrl+Enter">Save</button>
+    </div>
+  </div>
+
+  <div class="bar" id="bar">
+    <div class="bar-row">
+      <button type="button" class="icon-btn bar-toggle" id="t-outline" aria-controls="outline" aria-expanded="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg>
+        <span class="t-txt">Outline</span>
+      </button>
+
+      <div class="bar-read reading-ui">
+        <button type="button" class="icon-btn skip-btn" id="r-back" aria-label="Previous item" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6l-9 6 9 6zM5 6v12"/></svg></button>
+        <button type="button" class="btn primary play" id="r-play">
+          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+          <span id="r-play-txt">Play</span>
+        </button>
+        <button type="button" class="icon-btn skip-btn" id="r-next" aria-label="Next item" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l9 6-9 6zM19 6v12"/></svg></button>
+        <button type="button" class="btn" id="r-stop" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>
+          <span>Stop</span>
+        </button>
+      </div>
+      <p class="bar-what" id="r-what" role="status" aria-live="polite"></p>
+
+      <div class="bar-opts" id="bar-opts" role="group" aria-label="Settings">
+        <button type="button" class="switch reading-ui" id="r-click" role="switch" aria-checked="true">
+          <span class="switch-track" aria-hidden="true"><span class="switch-dot"></span></span>
+          <span>Tap an item to hear it</span>
+        </button>
+        <button type="button" class="switch reading-ui" id="r-going" role="switch" aria-checked="true">
+          <span class="switch-track" aria-hidden="true"><span class="switch-dot"></span></span>
+          <span>Play on to the end of the lesson</span>
+        </button>
+        <div class="seg" id="lang-switch" role="group" aria-label="Language of the explanations" hidden>
+          <button type="button" data-lang="en" aria-pressed="true">English</button>
+          <button type="button" data-lang="vi" lang="vi" aria-pressed="false">Tiếng Việt</button>
+        </div>
+        <div class="seg" id="theme-switch" role="group" aria-label="Theme">
+          <button type="button" data-theme-set="auto" aria-pressed="true">Auto</button>
+          <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+        </div>
+        <div class="bar-prep" id="bar-prep">
+          <label class="opt reading-ui">
+            <span class="opt-lbl">Speed</span>
+            <select id="r-speed">
+              <option value="0.8">0.8×</option>
+              <option value="0.9">0.9×</option>
+              <option value="1" selected>1×</option>
+              <option value="1.1">1.1×</option>
+              <option value="1.2">1.2×</option>
+              <option value="1.35">1.35×</option>
+              <option value="1.5">1.5×</option>
+              <option value="1.75">1.75×</option>
+              <option value="2">2×</option>
+            </select>
+          </label>
+          <label class="opt voice-opt">
+            <span class="opt-lbl">Voice</span>
+            <select id="r-voice"></select>
+          </label>
+          <button type="button" class="btn ghost reading-ui" id="r-prepare">Download for offline</button>
+          <p class="prep-note reading-ui" id="r-prep" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <button type="button" class="icon-btn bar-more" id="r-more" aria-expanded="false" aria-controls="bar-opts">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+        <span class="t-txt">Settings</span>
+      </button>
+      <button type="button" class="icon-btn" id="t-library" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>
+        <span class="t-txt">Lessons</span>
+      </button>
+      <button type="button" class="icon-btn bar-toggle" id="t-ask" aria-controls="ask" aria-expanded="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
+        <span class="t-txt">Ask</span>
+      </button>
+    </div>
+  </div>
+
+  <dialog class="library" id="library" aria-labelledby="lib-h">
+    <div class="lib-head">
+      <h2 id="lib-h">All lessons</h2>
+      <button type="button" class="btn" id="lib-close">Close</button>
+      <input type="search" id="lib-q" placeholder="Search by service or topic" aria-label="Search the lessons" autocomplete="off">
+    </div>
+    <div class="lib-list" id="lib-list"></div>
+  </dialog>
+
+  <p class="visually-hidden" id="rb-hint">Press Enter to hear this read aloud.</p>
+
+  <script src="text.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

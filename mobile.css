@@ -1,0 +1,81 @@
+/* Mobile additions over lesson-app/web/app.css: no Ask pane, a lesson list, larger touch
+   targets, room for the notch and the home indicator. Colours are the app's own tokens. */
+
+.ask, #split-ask, #t-ask { display: none !important; }
+body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+button, a, select, .rb, .option label { touch-action: manipulation; }
+.sel-menu, .bar, .lib-row { -webkit-user-select: none; user-select: none; }
+
+/* Long AWS names break instead of pushing the page wide. A table keeps whole words and
+   scrolls in its own box. */
+#main { overflow-wrap: anywhere; }
+#main table { overflow-wrap: break-word; }
+.tbl-wrap { position: relative; }
+@media (max-width: 479px) {
+  #main .facts { overflow-wrap: anywhere; }
+  .fact-v { width: 38%; }
+}
+
+/* ---- header ---- */
+.head-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.head-top .head-meta { min-width: 0; }
+
+/* ---- reader bar ---- */
+.bar { padding-bottom: env(safe-area-inset-bottom); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+.bar .icon-btn, .bar .btn { min-height: 44px; min-width: 44px; justify-content: center; }
+.bar .skip-btn { padding: 0.45rem; }
+.bar .skip-btn:disabled { opacity: 0.4; }
+.bar .skip-btn svg { width: 1.15rem; height: 1.15rem; }
+.switch, .seg button, .opt select { min-height: 44px; }
+.bar-opts .seg { flex-wrap: nowrap; }
+.voice-opt { display: none !important; }
+@media (max-width: 899px) {
+  /* What is read gets a line of its own above the buttons. */
+  .bar-row { flex-wrap: wrap; justify-content: space-between; row-gap: 0.1rem; padding-top: 0.3rem; padding-bottom: 0.35rem; }
+  .bar-what { order: -1; flex: 0 0 100%; text-align: center; line-height: 1.5; }
+  .bar-read { gap: 0.5rem; align-items: center; }
+  .bar .play { min-width: 60px; }
+  .bar-opts .switch { flex-direction: row-reverse; width: 100%; padding-left: 0; padding-right: 0; }
+  .bar-opts { overscroll-behavior: contain; }
+  .main-pad { padding-top: env(safe-area-inset-top); }
+  /* iOS zooms into a field whose text is under 16 px. */
+  input, textarea, select { font-size: 16px !important; }
+  .outline { padding-top: env(safe-area-inset-top); }
+  .o-link { padding-top: 0.55rem !important; padding-bottom: 0.55rem !important; }
+  .play-h, .scn-btn { position: relative; }
+  .play-h::after, .scn-btn::after { content: ""; position: absolute; inset: -8px; }
+  .btn { min-height: 44px; }
+}
+@media (max-width: 420px) {
+  .bar-row { column-gap: 0.2rem; padding-left: 0.3rem; padding-right: 0.3rem; }
+  .bar-read { gap: 0.25rem; }
+}
+@media (max-width: 899px) and (orientation: landscape) {
+  .app { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+}
+
+/* ---- the end of a lesson ---- */
+.lesson-end { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; margin-top: 2.5rem; padding: 1.5rem 0 2rem; border-top: 1px solid var(--rule); }
+.lesson-end:empty { display: none; }
+.lib-next { display: flex; flex-direction: column; gap: 0.2rem; width: 100%; padding: 0.9rem 1rem; background: var(--surface); border-radius: var(--r); text-decoration: none; font-weight: 600; line-height: 1.45; }
+
+/* ---- the lesson list ---- */
+.library { width: min(44rem, 100vw); height: min(52rem, 100dvh); max-width: none; max-height: none; padding: 0; border: 1px solid var(--rule); border-radius: var(--r); background: var(--bg); color: var(--ink); overflow: hidden; }
+.library[open] { display: flex; flex-direction: column; }
+.library::backdrop { background: var(--scrim); }
+.lib-head { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.5rem 0.75rem; padding: 0.75rem 1rem; padding-top: calc(0.75rem + env(safe-area-inset-top)); border-bottom: 1px solid var(--divider); }
+.lib-head h2 { font-size: 1.15rem; font-weight: 700; }
+.lib-head input { grid-column: 1 / -1; width: 100%; min-height: 44px; padding: 0.4rem 0.8rem; background: var(--bg); border: 1px solid var(--rule-strong); border-radius: var(--r-sm); font-size: 16px; }
+.lib-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 1rem calc(1.5rem + env(safe-area-inset-bottom)); }
+.lib-domain { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin: 0 -1rem; padding: 0.8rem 1rem 0.6rem; background: var(--bg); border-bottom: 1px solid var(--rule); font-size: 1rem; line-height: 1.4; }
+.lib-count { flex: none; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 400; color: var(--ink-quiet); }
+.lib-task { margin-top: 1.1rem; font-size: 0.86rem; line-height: 1.5; color: var(--ink-quiet); }
+.lib-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.1rem 0.6rem; min-height: 44px; margin: 0 -0.6rem; padding: 0.6rem; border-radius: var(--r-sm); color: var(--ink); text-decoration: none; line-height: 1.45; }
+.lib-row:hover { background: var(--hover-bg); }
+.lib-row[aria-current] { background: var(--surface); font-weight: 600; }
+.lib-id { flex: none; width: 3.4rem; font-family: var(--font-mono); font-size: 0.8rem; font-weight: 400; color: var(--ink-quiet); }
+.lib-title { flex: 1 1 0; min-width: 0; }
+.lib-tag, .lib-done { flex: none; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 400; color: var(--ink-quiet); }
+.lib-done { color: var(--ok); }
+.lib-none { padding: 2rem 0; color: var(--ink-quiet); }
+@media (max-width: 899px) { .library { width: 100vw; height: 100dvh; margin: 0; border: 0; border-radius: 0; } }
